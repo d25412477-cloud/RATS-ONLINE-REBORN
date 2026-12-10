@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RATS ONLINE: REBORN</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17120f;color:#f4e5c5;font-family:Georgia,serif;touch-action:none}
+#game{width:100%;height:100%;display:block;background:#241b14}
+#hud{position:absolute;inset:0;pointer-events:none}.panel{background:linear-gradient(#4c3828,#2b2018);border:2px solid #92714c;box-shadow:0 3px 0 #120d09,inset 0 0 12px #120d09;border-radius:7px;padding:8px 12px;text-shadow:1px 2px #100a06}
+#top{position:absolute;left:10px;top:9px;display:flex;gap:8px;align-items:center;font-size:clamp(12px,2vw,18px)}
+#stats{position:absolute;right:10px;top:9px;font-size:clamp(12px,2vw,18px)}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font:14px Arial;background:#170f0dcc;padding:8px 14px;border:1px solid #80613d;border-radius:8px;white-space:nowrap}
+#menu{position:absolute;inset:0;background:radial-gradient(ellipse,#513b29ee,#120d0bee);display:flex;align-items:center;justify-content:center}
+.box{width:min(420px,90vw);text-align:center;padding:24px;background:linear-gradient(#493522,#211710);border:3px ridge #a17a4e;border-radius:12px;box-shadow:0 10px 40px #000}
+h1{font-size:clamp(25px,5vw,42px);margin:0 0 6px;color:#f3d59b;text-shadow:2px 3px #170c06}p{color:#d4bd98}
+button,input{font-size:17px;padding:11px;border-radius:6px;border:2px solid #9a7449;background:#241910;color:#f8e8c8}
+button{width:100%;margin-top:9px;background:linear-gradient(#987044,#5a3b20);font-weight:bold}
+#name{width:100%;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div id="top"><div class="panel">🐀 <b id="ratname">Новичок</b></div><div class="panel">Уровень <b id="level">1</b></div></div>
+ <div id="stats" class="panel">🧀 <b id="cheese">0</b></div>
+ <div id="hint">Коснись комнаты, чтобы двигаться к цели • Собирай сыр</div>
+</div>
+<div id="menu"><div class="box"><h1>RATS ONLINE</h1><div style="letter-spacing:4px;color:#c89b63">REBORN</div><p>Возвращение в подземный мир</p><input id="name" maxlength="14" placeholder="Имя твоей крысы"><button id="start">ВОЙТИ В УБЕЖИЩЕ</button><p style="font-size:12px">Ранняя одиночная демоверсия • 0.1.0</p></div></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');let W=0,H=0,started=false,rat={x:0,y:0,tx:0,ty:0},cheese=0,level=1,name='Новичок',items=[];
+function resize(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);W=innerWidth;H=innerHeight;rat.x=rat.x||W/2;rat.y=rat.y||H/2;rat.tx=rat.tx||W/2;rat.ty=rat.ty||H/2;draw()}addEventListener('resize',resize);
+function makeItems(){items=[];for(let i=0;i<9;i++)items.push({x:100+Math.random()*(W-200),y:90+Math.random()*(H-180),got:false})}
+function rounded(x,y,w,h,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#493321';ctx.fillRect(0,0,W,H);ctx.fillStyle='#6b4b2e';for(let y=0;y<H;y+=44)for(let x=0;x<W;x+=72){ctx.fillRect(x+(y/44%2)*36,y,68,40);ctx.strokeStyle='#382518';ctx.strokeRect(x+(y/44%2)*36,y,68,40)}
+// cozy underground room
+rounded(24,62,W-48,H-94,14,'#8b6540');rounded(34,72,W-68,H-114,10,'#b18a5b');
+ctx.strokeStyle='#795536';ctx.lineWidth=5;ctx.strokeRect(42,80,W-84,H-130);
+rounded(55,95,Math.min(180,W*.22),70,8,'#68452b');ctx.fillStyle='#e2c28c';ctx.font='bold 17px Georgia';ctx.fillText('УБЕЖИЩЕ',72,123);ctx.font='13px Georgia';ctx.fillText('Комната новичка',72,146);
+rounded(W-190,H-135,135,54,8,'#67442a');ctx.fillStyle='#e7c28a';ctx.fillText('Склад',W-155,H-103);
+items.forEach(it=>{if(!it.got){ctx.font='25px Arial';ctx.fillText('🧀',it.x,it.y)}});
+ctx.font='42px Arial';ctx.fillText('🐀',rat.x-20,rat.y+14);
+ctx.fillStyle='#4b2c19';ctx.beginPath();ctx.arc(rat.x+12,rat.y-5,3,0,7);ctx.fill();
+}
+function loop(){if(started){let dx=rat.tx-rat.x,dy=rat.ty-rat.y,d=Math.hypot(dx,dy);if(d>2){rat.x+=dx/d*Math.min(3,d);rat.y+=dy/d*Math.min(3,d)}
+items.forEach(it=>{if(!it.got&&Math.hypot(it.x-rat.x,it.y-rat.y)<32){it.got=true;cheese++;document.getElementById('cheese').textContent=cheese;if(cheese%5===0){level++;document.getElementById('level').textContent=level}}});draw()}requestAnimationFrame(loop)}
+c.addEventListener('pointerdown',e=>{if(!started)return;rat.tx=e.clientX;rat.ty=e.clientY});
+document.getElementById('start').onclick=()=>{name=(document.getElementById('name').value.trim()||'Новичок');document.getElementById('ratname').textContent=name;document.getElementById('menu').style.display='none';started=true;rat.x=W/2;rat.y=H/2;rat.tx=rat.x;rat.ty=rat.y;makeItems()};
+function showExit(){document.getElementById('hint').textContent='Ты в убежище. Продолжай собирать сыр!'}
+resize();loop();
+</script>
+</body></html>
